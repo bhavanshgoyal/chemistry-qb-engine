@@ -1,5 +1,7 @@
 # Chemistry QB Engine
 
+![Backend CI](https://github.com/bhavanshgoyal/chemistry-qb-engine/actions/workflows/ci.yml/badge.svg)
+
 **A CBSE Class 12 Chemistry Question Bank & Adaptive Remediation Workbench** — upload syllabus notes or question PDFs, automatically extract and classify questions by chapter and Bloom's Taxonomy level, link YouTube video walkthroughs, export printable QR-coded worksheets, and guide students through active-recall practice.
 
 - **Live Web App (Vercel):** https://chemistry-qb-engine.vercel.app

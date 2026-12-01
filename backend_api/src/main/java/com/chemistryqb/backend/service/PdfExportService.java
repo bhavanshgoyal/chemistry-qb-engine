@@ -4,6 +4,8 @@ import com.chemistryqb.backend.model.Question;
 import com.chemistryqb.backend.repository.QuestionRepository;
 import com.lowagie.text.*;
 import com.lowagie.text.pdf.PdfWriter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -16,6 +18,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class PdfExportService {
+
+    private static final Logger log = LoggerFactory.getLogger(PdfExportService.class);
 
     @Autowired private QuestionRepository questionRepository;
     @Autowired private QrCodeGeneratorService qrCodeGeneratorService;
@@ -32,6 +36,7 @@ public class PdfExportService {
                 ? questionRepository.findAll()
                 : questionRepository.findByChapter(chapterName);
         String heading = allChapters ? "Complete Question Bank" : chapterName;
+        log.info("Generating PDF for chapter={} questionCount={}", heading, questions.size());
         return buildPdf(heading, questions);
     }
 
@@ -41,6 +46,7 @@ public class PdfExportService {
     public byte[] generatePdfForIds(List<Long> ids) {
         List<Question> questions = questionRepository.findAllById(ids);
         String heading = "Selected Questions (" + questions.size() + ")";
+        log.info("Generating PDF for requestedIds={} matchedCount={}", ids.size(), questions.size());
         return buildPdf(heading, questions);
     }
 
@@ -134,7 +140,7 @@ public class PdfExportService {
                             qrLabelPara.setSpacingAfter(12f);
                             document.add(qrLabelPara);
                         } catch (Exception e) {
-                            System.err.println("QR generation failed for question " + q.getId() + ": " + e.getMessage());
+                            log.warn("QR generation failed for questionId={} reason={}", q.getId(), e.getMessage(), e);
                         }
 
                         document.add(new Chunk(new com.lowagie.text.pdf.draw.DottedLineSeparator()));
@@ -147,6 +153,7 @@ public class PdfExportService {
             return baos.toByteArray();
 
         } catch (Exception e) {
+            log.error("Error generating PDF for titleLabel={}", titleLabel, e);
             throw new RuntimeException("Error generating PDF for: " + titleLabel, e);
         }
     }

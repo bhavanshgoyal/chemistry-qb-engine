@@ -1,6 +1,8 @@
 package com.chemistryqb.backend.controller;
 
 import com.chemistryqb.backend.service.PdfExportService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -13,6 +15,8 @@ import java.util.List;
 @RequestMapping("/api/export")
 public class ExportController {
 
+    private static final Logger log = LoggerFactory.getLogger(ExportController.class);
+
     @Autowired
     private PdfExportService pdfExportService;
 
@@ -21,6 +25,7 @@ public class ExportController {
             @RequestParam(value = "chapter", required = false) String chapter,
             @RequestParam(value = "ids", required = false) List<Long> ids) {
 
+        log.info("Exporting PDF worksheet chapter={} idsCount={}", chapter, ids != null ? ids.size() : 0);
         byte[] pdfBytes = (ids != null && !ids.isEmpty())
                 ? pdfExportService.generatePdfForIds(ids)
                 : pdfExportService.generateChapterPdf(chapter);

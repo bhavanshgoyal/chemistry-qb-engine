@@ -1,0 +1,31 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend_api/pom.xml
+
+      - name: Run JUnit 5 & Mockito tests
+        working-directory: backend_api
+        run: mvn -B test
+
+      - name: Verify Docker image build
+        working-directory: backend_api
+        run: docker build -t chemistry-qb-engine:ci .

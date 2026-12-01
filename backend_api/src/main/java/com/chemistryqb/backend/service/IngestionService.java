@@ -5,6 +5,8 @@ import com.chemistryqb.backend.model.IngestionDocument;
 import com.chemistryqb.backend.repository.IngestionChunkRepository;
 import com.chemistryqb.backend.repository.IngestionDocumentRepository;
 import jakarta.annotation.PostConstruct;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -19,6 +21,8 @@ import java.util.concurrent.ConcurrentHashMap;
 @Service
 public class IngestionService {
 
+    private static final Logger log = LoggerFactory.getLogger(IngestionService.class);
+
     @Autowired private AsyncIngestionRunner asyncRunner;
     @Autowired private IngestionDocumentRepository documentRepository;
     @Autowired private IngestionChunkRepository chunkRepository;
@@ -32,6 +36,7 @@ public class IngestionService {
 
     public String startIngestion(MultipartFile[] files) {
         String jobId = UUID.randomUUID().toString();
+        log.info("Queueing ingestion jobId={} fileCount={}", jobId, files.length);
         jobStatus.put(jobId, Map.of(
                 "status", "queued",
                 "message", "Upload received. Preparing documents for slow AI generation...",
@@ -47,6 +52,7 @@ public class IngestionService {
                         file.getBytes()
                 ));
             } catch (Exception e) {
+                log.error("Failed reading uploaded file filename={} jobId={}", file.getOriginalFilename(), jobId, e);
                 jobStatus.put(jobId, Map.of(
                         "status", "completed_with_errors",
                         "message", "Could not read " + file.getOriginalFilename() + ": " + e.getMessage(),

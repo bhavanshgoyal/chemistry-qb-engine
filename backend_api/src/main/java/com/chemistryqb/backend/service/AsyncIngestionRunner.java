@@ -12,6 +12,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
@@ -37,6 +39,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class AsyncIngestionRunner {
+
+    private static final Logger log = LoggerFactory.getLogger(AsyncIngestionRunner.class);
 
     @Autowired private QuestionRepository questionRepository;
     @Autowired private VideoResourceRepository videoResourceRepository;
@@ -120,6 +124,7 @@ public class AsyncIngestionRunner {
 
                 totalSaved += processPendingChunks(jobId);
             } catch (Exception e) {
+                log.error("Failed processing file={} jobId={} reason={}", file.filename(), jobId, e.getMessage(), e);
                 String message = file.filename() + ": " + e.getMessage();
                 updateDocument(document, "failed", message, 0, 0, 1, 0, null);
                 putStatus(jobId, "completed_with_errors", message, totalSaved, 0, 0, 1);
@@ -191,6 +196,7 @@ public class AsyncIngestionRunner {
                         "Saved " + saved + " question(s) from chunk " + chunk.getChunkIndex() + " of " + chunk.getTotalChunks() + ".",
                         currentSaved(jobId), totalChunks(jobId), completedChunks(jobId), failedChunks(jobId));
             } catch (Exception e) {
+                log.warn("Chunk processing failed jobId={} chunkIndex={} reason={}", jobId, chunk.getChunkIndex(), e.getMessage(), e);
                 chunk.setStatus("failed");
                 chunk.setGeneratedCount(0);
                 chunk.setErrorMessage(e.getMessage());
